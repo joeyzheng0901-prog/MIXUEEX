@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#dc2626" />
+  <title>新员工考核系统｜部署版</title>
+
+  <meta name="description" content="新员工考核系统部署版，可记录、储存并反复修改每一次员工考核。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="员工考核系统" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: rgba(255,255,255,0.88);
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #dc2626;
+      --primary-dark: #b91c1c;
+      --primary-soft: #fff1f2;
+      --green: #16a34a;
+      --amber: #d97706;
+      --blue: #2563eb;
+      --danger: #ef4444;
+      --shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 12px;
+      --max: 1320px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(254, 226, 226, 0.9), transparent 28%),
+        radial-gradient(circle at top right, rgba(219, 234, 254, 0.75), transparent 22%),
+        linear-gradient(180deg, #fffdfd 0%, #f7f9fc 18%, #f5f7fb 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    .page {
+      width: min(var(--max), calc(100% - 28px));
+      margin: 0 auto;
+      padding: 20px 0 38px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(255,255,255,0.8);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 14px 26px rgba(220,38,38,0.25);
+      flex: 0 0 auto;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      line-height: 1.15;
+    }
+    .brand-text p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .nav a {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: #374151;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .nav a:hover { background: #fff; color: var(--primary); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-panel,
+    .glass-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-panel {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(239,68,68,0.16), transparent 70%);
+      z-index: -1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-panel h2 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 2.7rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-panel p {
+      margin: 14px 0 18px;
+      color: #4b5563;
+      font-size: 1rem;
+      max-width: 60ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.04);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #fb7185);
+      color: white;
+      box-shadow: 0 16px 28px rgba(220,38,38,0.22);
+    }
+    .btn-light {
+      background: white;
+      color: #1f2937;
+      border: 1px solid var(--line);
+    }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-ghost {
+      background: #fff;
+      color: #374151;
+      border: 1px dashed #d1d5db;
+    }
+    .btn-danger { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .btn-small { padding: 9px 12px; border-radius: 12px; font-size: 0.92rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card .label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .stat-card .value {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 8px;
+    }
+    .stat-card .sub {
+      color: #6b7280;
+      font-size: 0.88rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.92);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-head h3 {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      color: #475569;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .meta-grid,
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field,
+    .score-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .field label,
+    .score-box label,
+    .textarea-wrap label {
+      display: block;
+      margin-bottom: 8px;
+      color: #374151;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select,
+    .score-box input,
+    .textarea-wrap textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .score-box input:focus,
+    .textarea-wrap textarea:focus {
+      border-color: #f87171;
+      box-shadow: 0 0 0 4px rgba(248,113,113,0.14);
+    }
+
+    .score-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .score-item {
+      background: linear-gradient(180deg, #fff 0%, #fffafb 100%);
+      border: 1px solid #f1f5f9;
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .score-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e5e7eb;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .score-body {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) minmax(180px, 240px);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .checkbox-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-weight: 700;
+      min-height: 48px;
+    }
+    .checkbox-line input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #dc2626;
+      margin: 0;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: #6b7280;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      padding-left: 12px;
+      border-left: 3px solid #fee2e2;
+    }
+
+    .textarea-wrap { margin-top: 14px; }
+    .textarea-wrap textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, #111827, #1f2937);
+      color: white;
+      border-radius: 24px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .summary-metric {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .summary-metric .k {
+      color: rgba(255,255,255,0.78);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    .summary-metric .v {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .grade-tag {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      min-width: 220px;
+      max-width: min(420px, calc(100vw - 24px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: white;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.success { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .toast.info { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .toast.warn { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .toast.error { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+
+    .record-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record-card {
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .record-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .record-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+      line-height: 1.55;
+    }
+    .record-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      font-size: 0.82rem;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .muted { color: var(--muted); }
+    .empty {
+      text-align: center;
+      padding: 36px 18px;
+      border: 1px dashed #d1d5db;
+      border-radius: 20px;
+      color: #6b7280;
+      background: #fff;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .data-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 18px;
+      border: 1px solid #e5e7eb;
+      background: white;
+    }
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #eef2f7;
+      text-align: left;
+      font-size: 0.93rem;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #374151;
+      font-size: 0.86rem;
+      position: sticky;
+      top: 0;
+    }
+
+    .footer-note {
+      color: #6b7280;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .hero,
+      .main-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .page { width: min(var(--max), calc(100% - 20px)); }
+      .topbar { top: 8px; padding: 12px 14px; }
+      .hero-panel,
+      .section-card,
+      .glass-card { border-radius: 22px; }
+      .meta-grid,
+      .filter-grid,
+      .summary-box,
+      .mini-grid,
+      .score-body { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav { width: 100%; justify-content: flex-start; }
+    }
+
+    @media (max-width: 560px) {
+      .page { width: calc(100% - 14px); }
+      .topbar { border-radius: 18px; }
+      .hero-panel, .section-card { padding: 16px; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 14px; }
+      .btn { width: 100%; }
+      .toolbar .btn,
+      .actions .btn { width: auto; flex: 1 1 calc(50% - 8px); }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">📋</div>
+        <div class="brand-text">
+          <h1>新员工考核系统｜部署版</h1>
+          <p>可部署网站 · 可记录、储存、反复修改每一次员工考核</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#overview">概览</a>
+        <a href="#assessment">新建考核</a>
+        <a href="#history">历史记录</a>
+        <a href="#data-center">数据中心</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="overview">
+      <div class="hero-panel">
+        <div class="eyebrow">🚀 部署版已就绪</div>
+        <h2>现在可以直接部署到线上，作为一个真正可访问的网站来使用。</h2>
+        <p>
+          这版保留了你原来系统的核心功能：记录考核、编辑历史、导出数据；同时补强了网站体验，包括自动草稿保存、历史搜索筛选、JSON备份与恢复、复制旧记录继续考核，以及更加清晰的总览面板。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#assessment">开始新建考核</a>
+          <a class="btn btn-light" href="#history">查看历史记录</a>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">累计考核</div>
+            <div class="value" id="statTotalRecords">0</div>
+            <div class="sub">所有已保存记录</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">平均分</div>
+            <div class="value" id="statAvgScore">0</div>
+            <div class="sub">自动实时计算</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">优秀次数</div>
+            <div class="value" id="statExcellent">0</div>
+            <div class="sub">总分 ≥ 90</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">红线总数</div>
+            <div class="value" id="statRedlines">0</div>
+            <div class="sub">所有记录累计</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section>
+        <div class="section-card" id="assessment">
+          <div class="section-head">
+            <div>
+              <h3>新建 / 编辑考核</h3>
+              <p>支持保存新记录、载入旧记录编辑、复制旧记录继续打分。</p>
+            </div>
+            <div class="badge" id="editStatusBadge">新增模式</div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="field">
+              <label for="dateInput">📅 考核日期</label>
+              <input id="dateInput" type="date" />
+            </div>
+            <div class="field">
+              <label for="staffName">🧑‍🍳 被考核人</label>
+              <input id="staffName" type="text" placeholder="例如：张三" />
+            </div>
+            <div class="field">
+              <label for="assessorName">🕵️ 考核人</label>
+              <input id="assessorName" type="text" placeholder="例如：李经理" value="李经理" />
+            </div>
+          </div>
+
+          <div class="score-list" id="scoreList"></div>
+
+          <div class="summary-box">
+            <div class="summary-metric">
+              <div class="k">总分</div>
+              <div class="v" id="totalScoreDisplay">0</div>
+            </div>
+            <div class="summary-metric">
+              <div class="k">等级</div>
+              <div class="grade-tag" id="gradeDisplay">待改进</div>
+            </div>
+            <div class="summary-metric">
+              <div class="k">红线次数</div>
+              <div class="v" id="redlineCountDisplay">0</div>
+            </div>
+          </div>
+
+          <div class="textarea-wrap">
+            <label for="globalRemark">📋 全局备注</label>
+            <textarea id="globalRemark" placeholder="例如：卫生问题、配合细节、表现亮点、需重点复训内容等"></textarea>
+          </div>
+
+          <div class="textarea-wrap">
+            <label for="finalComment">📌 考核总评</label>
+            <textarea id="finalComment" placeholder="输入总体评价、改进建议、是否建议继续跟班观察等"></textarea>
+          </div>
+
+          <div class="toolbar">
+            <button class="btn btn-primary" id="saveBtn">💾 保存本次考核</button>
+            <button class="btn btn-light" id="resetBtn">⟲ 清空表单</button>
+            <button class="btn btn-ghost" id="duplicateCurrentBtn">📄 复制当前内容为新记录</button>
+            <button class="btn btn-danger hidden" id="cancelEditBtn">✖ 退出编辑</button>
+          </div>
+          <div class="footer-note">
+            系统会自动保存当前草稿到本地浏览器。就算你刷新页面，只要没有主动清理浏览器数据，草稿和历史记录都会保留。
+          </div>
+        </div>
+
+        <div class="section-card" id="history">
+          <div class="section-head">
+            <div>
+              <h3>历史考核记录</h3>
+              <p>支持搜索、筛选、排序、加载编辑、复制、删除。</p>
+            </div>
+            <div class="badge"><span id="historyCountLabel">0</span> 条记录</div>
+          </div>
+
+          <div class="filter-grid">
+            <div class="field">
+              <label for="searchInput">🔎 搜索员工 / 考核人 / 备注</label>
+              <input id="searchInput" type="text" placeholder="输入姓名、备注关键词..." />
+            </div>
+            <div class="field">
+              <label for="gradeFilter">🏷 等级筛选</label>
+              <select id="gradeFilter">
+                <option value="">全部等级</option>
+                <option value="优秀">优秀</option>
+                <option value="合格">合格</option>
+                <option value="待改进">待改进</option>
+                <option value="不合格">不合格</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sortBy">↕ 排序方式</label>
+              <select id="sortBy">
+                <option value="date_desc">日期最新优先</option>
+                <option value="date_asc">日期最早优先</option>
+                <option value="score_desc">总分高到低</option>
+                <option value="score_asc">总分低到高</option>
+                <option value="redline_desc">红线多到少</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-top:14px;">
+            <button class="btn btn-light btn-small" id="toggleTableBtn">切换表格视图</button>
+            <button class="btn btn-danger btn-small" id="clearHistoryBtn">清空全部历史</button>
+          </div>
+
+          <div class="record-list" id="recordList"></div>
+
+          <div class="table-wrap hidden" id="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>日期</th>
+                  <th>员工</th>
+                  <th>考核人</th>
+                  <th>总分</th>
+                  <th>等级</th>
+                  <th>红线</th>
+                  <th>摘要</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>快速提示</h3>
+              <p>静态部署即可使用，也支持保存到主屏幕。</p>
+            </div>
+          </div>
+          <div class="data-stack">
+            <div class="field">
+              <label>✅ 已保留功能</label>
+              <div class="muted">记录、储存、反复修改、导出 CSV、导出 Word、清空表单、删除记录。</div>
+            </div>
+            <div class="field">
+              <label>🚀 新增优化</label>
+              <div class="muted">自动草稿、本地数据库、搜索筛选、复制记录、JSON 备份导入、概览统计。</div>
+            </div>
+            <div class="field">
+              <label>🧠 使用建议</label>
+              <div class="muted">可直接部署到 Netlify、Vercel、GitHub Pages 等静态托管平台；部署后仍支持本地浏览器存储和 JSON 备份恢复。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" id="data-center">
+          <div class="section-head">
+            <div>
+              <h3>数据中心</h3>
+              <p>备份、恢复、导出都在这里。</p>
+            </div>
+          </div>
+
+          <div class="mini-grid">
+            <button class="btn btn-green" id="exportCsvBtn">📊 导出 CSV</button>
+            <button class="btn btn-blue" id="exportWordBtn">📄 导出 Word</button>
+            <button class="btn btn-light" id="exportJsonBtn">🧩 导出 JSON 备份</button>
+            <label class="btn btn-light" for="importJsonInput" style="display:flex; align-items:center; justify-content:center;">📥 导入 JSON 备份</label>
+          </div>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+
+          <div class="toolbar">
+            <button class="btn btn-ghost" id="clearDraftBtn">🗂 清除当前草稿</button>
+          </div>
+
+          <div class="footer-note">
+            JSON 备份最适合跨设备转移数据；CSV 更适合 Excel 打开；Word 适合打印或发送给别人查看。
+            <br><strong>说明：</strong>当前部署版默认使用浏览器本地存储保存数据，所以不同手机、电脑或浏览器之间的数据不会自动同步；如需多人共用同一数据库，需要再接入后端。
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast info"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'employeeAssessmentWebsite.records.v1';
+      const DRAFT_KEY = 'employeeAssessmentWebsite.draft.v1';
+      const VIEW_KEY = 'employeeAssessmentWebsite.viewMode.v1';
+
+      const items = [
+        {
+          key: 'proj1',
+          title: '❶ 真果茶配比表 ➁',
+          max: 20,
+          hint: '完美 18-20 / 合格 15-17 / 待改进 ＜15（拿错原料/记错茶底为待改进）',
+          extras: []
+        },
+        {
+          key: 'proj2',
+          title: '❷ 单人饮品制作',
+          max: 25,
+          hint: '完美 ≤3min / 23-25分；合格 ≤5min / 20-22分；超时/洒漏/漏水 ＜20',
+          extras: []
+        },
+        {
+          key: 'proj3',
+          title: '❸ 三人点单流程',
+          max: 15,
+          hint: '完美 13-15（配合默契/唱杯），合格 10-12，混乱/冷漠 ＜10',
+          extras: [{ id: 'role3', label: '🎭 角色分配', placeholder: '例如：收银 / 做茶 / 出餐' }]
+        },
+        {
+          key: 'proj4',
+          title: '❹ 冰淇淋制作',
+          max: 20,
+          hint: '完美 2.5-3圈 / 尖挺 / 不碰内壁 18-20；歪斜 15-17；空心 / 塌陷 ＜15',
+          extras: []
+        },
+        {
+          key: 'proj5',
+          title: '❺ 工具随机抽查',
+          max: 20,
+          hint: '完美 20（位置+清洗/效期），合格 15（只找到），0分（找不到/脏污/过期）',
+          extras: [{ id: 'toolName', label: '🔧 工具 / 问题', placeholder: '例如：雪克壶 / 效期' }]
+        }
+      ];
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        scoreList: $('scoreList'),
+        dateInput: $('dateInput'),
+        staffName: $('staffName'),
+        assessorName: $('assessorName'),
+        totalScoreDisplay: $('totalScoreDisplay'),
+        gradeDisplay: $('gradeDisplay'),
+        redlineCountDisplay: $('redlineCountDisplay'),
+        globalRemark: $('globalRemark'),
+        finalComment: $('finalComment'),
+        saveBtn: $('saveBtn'),
+        resetBtn: $('resetBtn'),
+        cancelEditBtn: $('cancelEditBtn'),
+        duplicateCurrentBtn: $('duplicateCurrentBtn'),
+        searchInput: $('searchInput'),
+        gradeFilter: $('gradeFilter'),
+        sortBy: $('sortBy'),
+        recordList: $('recordList'),
+        tableBody: $('tableBody'),
+        tableWrap: $('tableWrap'),
+        toggleTableBtn: $('toggleTableBtn'),
+        historyCountLabel: $('historyCountLabel'),
+        clearHistoryBtn: $('clearHistoryBtn'),
+        exportCsvBtn: $('exportCsvBtn'),
+        exportWordBtn: $('exportWordBtn'),
+        exportJsonBtn: $('exportJsonBtn'),
+        importJsonInput: $('importJsonInput'),
+        clearDraftBtn: $('clearDraftBtn'),
+        editStatusBadge: $('editStatusBadge'),
+        toast: $('toast'),
+        statTotalRecords: $('statTotalRecords'),
+        statAvgScore: $('statAvgScore'),
+        statExcellent: $('statExcellent'),
+        statRedlines: $('statRedlines')
+      };
+
+      let records = readStorage(STORAGE_KEY, []);
+      let editingId = null;
+      let showTable = readStorage(VIEW_KEY, false);
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function makeId() {
+        return 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function normalizeGrade(baseGrade) {
+        if (baseGrade.startsWith('优秀')) return '优秀';
+        if (baseGrade.startsWith('合格')) return '合格';
+        if (baseGrade.startsWith('待改进')) return '待改进';
+        return '不合格';
+      }
+
+      function gradeText(score) {
+        if (score >= 90) return '优秀';
+        if (score >= 70) return '合格';
+        if (score >= 60) return '待改进';
+        return '不合格';
+      }
+
+      function createScoreCard(item, index) {
+        const extrasHtml = item.extras.map(extra => `
+          <div class="field" style="margin-top:12px;">
+            <label for="${extra.id}">${extra.label}</label>
+            <input type="text" id="${extra.id}" placeholder="${extra.placeholder}" />
+          </div>
+        `).join('');
+
+        return `
+          <article class="score-item">
+            <div class="score-top">
+              <div class="score-title">${item.title}</div>
+              <div class="pill">满分 ${item.max}</div>
+            </div>
+            <div class="score-body">
+              <div class="score-box">
+                <label for="score${index + 1}">得分</label>
+                <input type="number" id="score${index + 1}" class="score-input" min="0" max="${item.max}" step="1" placeholder="0-${item.max}" />
+              </div>
+              <div>
+                <label class="checkbox-line" for="redline${index + 1}">
+                  <input type="checkbox" id="redline${index + 1}" class="redline-checkbox" />
+                  <span>⚠️ 触及红线</span>
+                </label>
+                <div class="hint">${item.hint}</div>
+              </div>
+              <div class="field">
+                <label for="note${index + 1}">📝 项目备注</label>
+                <input type="text" id="note${index + 1}" placeholder="填写本项表现、错误点、亮点、改进建议" />
+              </div>
+            </div>
+            ${extrasHtml}
+          </article>
+        `;
+      }
+
+      els.scoreList.innerHTML = items.map(createScoreCard).join('');
+
+      const scoreInputs = Array.from(document.querySelectorAll('.score-input'));
+      const redlineInputs = Array.from(document.querySelectorAll('.redline-checkbox'));
+
+      function showToast(message, type = 'info') {
+        els.toast.textContent = message;
+        els.toast.className = `toast ${type} show`;
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2200);
+      }
+
+      function gatherRecord(options = {}) {
+        const scores = scoreInputs.map((inp, idx) => {
+          const max = items[idx].max;
+          let value = Number(inp.value || 0);
+          if (Number.isNaN(value)) value = 0;
+          value = Math.max(0, Math.min(max, value));
+          return value;
+        });
+
+        const redlines = redlineInputs.map(cb => cb.checked);
+        const redCount = redlines.filter(Boolean).length;
+        const total = Math.min(100, scores.reduce((sum, n) => sum + n, 0));
+        const grade = gradeText(total);
+
+        return {
+          id: options.keepId ? (editingId || makeId()) : makeId(),
+          createdAt: options.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          date: els.dateInput.value || todayStr(),
+          staff: (els.staffName.value || '').trim(),
+          assessor: (els.assessorName.value || '').trim(),
+          scores,
+          redlines,
+          redCount,
+          total,
+          grade,
+          notes: [1,2,3,4,5].map(i => ($( `note${i}` ).value || '').trim()),
+          role3: ($('role3')?.value || '').trim(),
+          toolName: ($('toolName')?.value || '').trim(),
+          globalRemark: (els.globalRemark.value || '').trim(),
+          finalComment: (els.finalComment.value || '').trim()
+        };
+      }
+
+      function updateSummary() {
+        const rec = gatherRecord({ keepId: true });
+        els.totalScoreDisplay.textContent = rec.total;
+        els.gradeDisplay.textContent = rec.grade;
+        els.redlineCountDisplay.textContent = rec.redCount;
+        autoSaveDraft();
+      }
+
+      function setDefaultDate() {
+        if (!els.dateInput.value) els.dateInput.value = todayStr();
+      }
+
+      function setModeBadge() {
+        if (editingId) {
+          els.editStatusBadge.textContent = '编辑模式';
+          els.cancelEditBtn.classList.remove('hidden');
+          els.saveBtn.textContent = '💾 更新这条考核';
+        } else {
+          els.editStatusBadge.textContent = '新增模式';
+          els.cancelEditBtn.classList.add('hidden');
+          els.saveBtn.textContent = '💾 保存本次考核';
+        }
+      }
+
+      function resetForm(preserveAssessor = true) {
+        const assessor = preserveAssessor ? els.assessorName.value : '李经理';
+        editingId = null;
+        els.dateInput.value = todayStr();
+        els.staffName.value = '';
+        els.assessorName.value = assessor || '李经理';
+        scoreInputs.forEach(inp => inp.value = '');
+        redlineInputs.forEach(cb => cb.checked = false);
+        [1,2,3,4,5].forEach(i => { $(`note${i}`).value = ''; });
+        if ($('role3')) $('role3').value = '';
+        if ($('toolName')) $('toolName').value = '';
+        els.globalRemark.value = '';
+        els.finalComment.value = '';
+        localStorage.removeItem(DRAFT_KEY);
+        setModeBadge();
+        updateSummary();
+      }
+
+      function fillForm(rec, mode = 'edit') {
+        els.dateInput.value = rec.date || todayStr();
+        els.staffName.value = rec.staff || '';
+        els.assessorName.value = rec.assessor || '李经理';
+        scoreInputs.forEach((inp, idx) => inp.value = rec.scores?.[idx] ?? '');
+        redlineInputs.forEach((cb, idx) => cb.checked = !!rec.redlines?.[idx]);
+        [1,2,3,4,5].forEach(i => { $(`note${i}`).value = rec.notes?.[i - 1] || ''; });
+        if ($('role3')) $('role3').value = rec.role3 || '';
+        if ($('toolName')) $('toolName').value = rec.toolName || '';
+        els.globalRemark.value = rec.globalRemark || '';
+        els.finalComment.value = rec.finalComment || '';
+        editingId = mode === 'edit' ? rec.id : null;
+        setModeBadge();
+        updateSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function autoSaveDraft() {
+        const draft = gatherRecord({ keepId: true });
+        writeStorage(DRAFT_KEY, draft);
+      }
+
+      function restoreDraft() {
+        const draft = readStorage(DRAFT_KEY, null);
+        if (!draft) return;
+        if (!records.length && !(draft.staff || draft.assessor || draft.globalRemark || draft.finalComment || draft.scores?.some(Boolean))) return;
+        fillForm(draft, 'new');
+        editingId = null;
+        setModeBadge();
+      }
+
+      function persistRecords() {
+        writeStorage(STORAGE_KEY, records);
+      }
+
+      function summarizeRecord(rec) {
+        const brief = [rec.globalRemark, rec.finalComment, ...(rec.notes || [])].filter(Boolean).join(' / ');
+        return brief || '暂无备注';
+      }
+
+      function renderStats() {
+        const totalRecords = records.length;
+        const avg = totalRecords ? (records.reduce((sum, r) => sum + (Number(r.total) || 0), 0) / totalRecords).toFixed(1) : '0';
+        const excellent = records.filter(r => normalizeGrade(r.grade || '') === '优秀').length;
+        const redlines = records.reduce((sum, r) => sum + (Number(r.redCount) || 0), 0);
+        els.statTotalRecords.textContent = totalRecords;
+        els.statAvgScore.textContent = avg;
+        els.statExcellent.textContent = excellent;
+        els.statRedlines.textContent = redlines;
+      }
+
+      function getFilteredRecords() {
+        const keyword = (els.searchInput.value || '').trim().toLowerCase();
+        const grade = els.gradeFilter.value;
+        const sortBy = els.sortBy.value;
+
+        let list = [...records];
+
+        if (keyword) {
+          list = list.filter(rec => {
+            const haystack = [
+              rec.staff,
+              rec.assessor,
+              rec.globalRemark,
+              rec.finalComment,
+              rec.role3,
+              rec.toolName,
+              ...(rec.notes || [])
+            ].join(' ').toLowerCase();
+            return haystack.includes(keyword);
+          });
+        }
+
+        if (grade) {
+          list = list.filter(rec => normalizeGrade(rec.grade || '') === grade);
+        }
+
+        list.sort((a, b) => {
+          if (sortBy === 'date_asc') return (a.date || '').localeCompare(b.date || '');
+          if (sortBy === 'score_desc') return (Number(b.total) || 0) - (Number(a.total) || 0);
+          if (sortBy === 'score_asc') return (Number(a.total) || 0) - (Number(b.total) || 0);
+          if (sortBy === 'redline_desc') return (Number(b.redCount) || 0) - (Number(a.redCount) || 0);
+          return (b.date || '').localeCompare(a.date || '');
+        });
+
+        return list;
+      }
+
+      function renderHistory() {
+        const list = getFilteredRecords();
+        els.historyCountLabel.textContent = list.length;
+        els.recordList.innerHTML = '';
+        els.tableBody.innerHTML = '';
+
+        if (!list.length) {
+          els.recordList.innerHTML = '<div class="empty">还没有匹配的考核记录。先去保存一条，或者换个筛选条件试试。</div>';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        list.forEach((rec, idx) => {
+          const card = document.createElement('article');
+          card.className = 'record-card';
+          const summary = summarizeRecord(rec);
+          card.innerHTML = `
+            <div class="record-top">
+              <div>
+                <div class="record-name">
+                  <span>${escapeHtml(rec.staff || '未命名员工')}</span>
+                  <span class="tag">总分 ${rec.total ?? 0}</span>
+                </div>
+                <div class="record-meta">
+                  日期：${escapeHtml(rec.date || '-')} · 考核人：${escapeHtml(rec.assessor || '-')}<br>
+                  最近修改：${formatDateTime(rec.updatedAt)}
+                </div>
+              </div>
+              <div class="record-tags">
+                <span class="tag">等级：${escapeHtml(rec.grade || '-')}</span>
+                <span class="tag">红线：${Number(rec.redCount) || 0}</span>
+              </div>
+            </div>
+            <div class="muted" style="line-height:1.7;">${escapeHtml(summary)}</div>
+            <div class="actions">
+              <button class="btn btn-light btn-small" data-action="load" data-id="${rec.id}">加载编辑</button>
+              <button class="btn btn-light btn-small" data-action="duplicate" data-id="${rec.id}">复制一份</button>
+              <button class="btn btn-danger btn-small" data-action="delete" data-id="${rec.id}">删除</button>
+            </div>
+          `;
+          fragment.appendChild(card);
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(rec.date || '-')}</td>
+            <td>${escapeHtml(rec.staff || '-')}</td>
+            <td>${escapeHtml(rec.assessor || '-')}</td>
+            <td>${Number(rec.total) || 0}</td>
+            <td>${escapeHtml(rec.grade || '-')}</td>
+            <td>${Number(rec.redCount) || 0}</td>
+            <td>${escapeHtml(summary)}</td>
+          `;
+          els.tableBody.appendChild(row);
+        });
+
+        els.recordList.appendChild(fragment);
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? '').replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]));
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '-';
+        try {
+          return new Date(iso).toLocaleString();
+        } catch {
+          return iso;
+        }
+      }
+
+      function saveCurrentRecord() {
+        const rec = gatherRecord({ keepId: true });
+        if (!rec.staff) {
+          if (!confirm('被考核人还没填写。要继续保存吗？')) return;
+        }
+
+        if (editingId) {
+          const index = records.findIndex(r => r.id === editingId);
+          if (index !== -1) {
+            rec.id = editingId;
+            rec.createdAt = records[index].createdAt || rec.createdAt;
+            records[index] = rec;
+            showToast('已更新这条考核记录', 'success');
+          } else {
+            rec.id = makeId();
+            records.unshift(rec);
+            showToast('原记录未找到，已改为新建保存', 'warn');
+          }
+        } else {
+          rec.id = makeId();
+          records.unshift(rec);
+          showToast('考核记录已保存', 'success');
+        }
+
+        editingId = null;
+        setModeBadge();
+        persistRecords();
+        renderStats();
+        renderHistory();
+        localStorage.removeItem(DRAFT_KEY);
+        resetForm(true);
+      }
+
+      function duplicateCurrentFormToNew() {
+        const rec = gatherRecord({ keepId: false });
+        rec.id = makeId();
+        rec.createdAt = new Date().toISOString();
+        rec.updatedAt = rec.createdAt;
+        records.unshift(rec);
+        persistRecords();
+        renderStats();
+        renderHistory();
+        editingId = null;
+        setModeBadge();
+        showToast('已复制当前内容为新记录', 'success');
+      }
+
+      function exportCsv() {
+        if (!records.length) return showToast('没有可导出的记录', 'warn');
+
+        const headers = [
+          '序号','日期','被考核人','考核人',
+          '项1','项2','项3','项4','项5',
+          '项1备注','项2备注','项3备注','项4备注','项5备注',
+          '项目3角色','项目5工具','全局备注','总评','总分','等级','红线次数','创建时间','更新时间'
+        ];
+
+        const rows = records.map((rec, index) => [
+          index + 1,
+          rec.date || '',
+          rec.staff || '',
+          rec.assessor || '',
+          rec.scores?.[0] ?? 0,
+          rec.scores?.[1] ?? 0,
+          rec.scores?.[2] ?? 0,
+          rec.scores?.[3] ?? 0,
+          rec.scores?.[4] ?? 0,
+          rec.notes?.[0] || '',
+          rec.notes?.[1] || '',
+          rec.notes?.[2] || '',
+          rec.notes?.[3] || '',
+          rec.notes?.[4] || '',
+          rec.role3 || '',
+          rec.toolName || '',
+          rec.globalRemark || '',
+          rec.finalComment || '',
+          rec.total ?? 0,
+          rec.grade || '',
+          rec.redCount ?? 0,
+          rec.createdAt || '',
+          rec.updatedAt || ''
+        ]);
+
+        const csv = [headers, ...rows].map(row => row.map(cell => {
+          const text = String(cell ?? '');
+          return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+        }).join(',')).join('\n');
+
+        downloadBlob(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), `员工考核记录_${todayStr()}.csv`);
+        showToast('CSV 已导出', 'success');
+      }
+
+      function exportWord() {
+        if (!records.length) return showToast('没有可导出的记录', 'warn');
+
+        const styles = `
+          <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; margin: 22px; color: #111827; }
+            h1 { color: #b91c1c; margin-bottom: 8px; }
+            p { color: #4b5563; }
+            table { border-collapse: collapse; width: 100%; margin-top: 18px; }
+            th, td { border: 1px solid #d1d5db; padding: 8px; font-size: 11pt; vertical-align: top; }
+            th { background: #fff1f2; }
+            .tag { display: inline-block; padding: 2px 8px; background: #f3f4f6; border-radius: 999px; }
+          </style>
+        `;
+
+        const html = `
+          <html>
+          <head><meta charset="UTF-8">${styles}<title>员工考核记录</title></head>
+          <body>
+            <h1>新员工考核系统｜导出文档</h1>
+            <p>导出时间：${new Date().toLocaleString()}</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>日期</th><th>被考核人</th><th>考核人</th><th>项1</th><th>项2</th><th>项3</th><th>项4</th><th>项5</th><th>总分</th><th>等级</th><th>红线</th><th>备注摘要</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${records.map((rec, idx) => `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td>${escapeHtml(rec.date || '')}</td>
+                    <td>${escapeHtml(rec.staff || '')}</td>
+                    <td>${escapeHtml(rec.assessor || '')}</td>
+                    <td>${rec.scores?.[0] ?? 0}</td>
+                    <td>${rec.scores?.[1] ?? 0}</td>
+                    <td>${rec.scores?.[2] ?? 0}</td>
+                    <td>${rec.scores?.[3] ?? 0}</td>
+                    <td>${rec.scores?.[4] ?? 0}</td>
+                    <td><strong>${rec.total ?? 0}</strong></td>
+                    <td><span class="tag">${escapeHtml(rec.grade || '')}</span></td>
+                    <td>${rec.redCount ?? 0}</td>
+                    <td>${escapeHtml(summarizeRecord(rec))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+</body>
+          </html>
+        `;
+
+        downloadBlob(new Blob([html], { type: 'application/msword' }), `员工考核记录_${todayStr()}.doc`);
+        showToast('Word 已导出', 'success');
+      }
+
+      function exportJson() {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          records
+        };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `员工考核记录备份_${todayStr()}.json`);
+        showToast('JSON 备份已导出', 'success');
+      }
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+      }
+
+      function importJson(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const incoming = Array.isArray(parsed) ? parsed : parsed.records;
+            if (!Array.isArray(incoming)) throw new Error('格式不正确');
+            if (!confirm(`将导入 ${incoming.length} 条记录，并追加到当前历史中。继续吗？`)) return;
+
+            const normalized = incoming.map(item => ({
+              ...item,
+              id: item.id || makeId(),
+              createdAt: item.createdAt || new Date().toISOString(),
+              updatedAt: item.updatedAt || new Date().toISOString(),
+              scores: Array.isArray(item.scores) ? item.scores.slice(0, 5) : [0,0,0,0,0],
+              redlines: Array.isArray(item.redlines) ? item.redlines.slice(0, 5) : [false,false,false,false,false],
+              notes: Array.isArray(item.notes) ? item.notes.slice(0, 5) : ['', '', '', '', ''],
+              redCount: Number(item.redCount) || 0,
+              total: Number(item.total) || 0,
+              grade: item.grade || gradeText(Number(item.total) || 0)
+            }));
+
+            records = [...normalized, ...records];
+            persistRecords();
+            renderStats();
+            renderHistory();
+            showToast('JSON 导入成功', 'success');
+          } catch (err) {
+            showToast('导入失败：文件格式不正确', 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function handleRecordAction(event) {
+        const btn = event.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const rec = records.find(r => r.id === id);
+        if (!rec) return showToast('找不到这条记录', 'error');
+
+        if (action === 'load') {
+          fillForm(rec, 'edit');
+          showToast('已加载到表单，可以修改', 'info');
+          return;
+        }
+
+        if (action === 'duplicate') {
+          const copy = JSON.parse(JSON.stringify(rec));
+          copy.id = makeId();
+          copy.createdAt = new Date().toISOString();
+          copy.updatedAt = copy.createdAt;
+          records.unshift(copy);
+          persistRecords();
+          renderStats();
+          renderHistory();
+          showToast('已复制一条新记录', 'success');
+          return;
+        }
+
+        if (action === 'delete') {
+          if (!confirm(`确定删除 ${rec.staff || '这条'} 记录吗？`)) return;
+          records = records.filter(r => r.id !== id);
+          if (editingId === id) {
+            resetForm(true);
+          }
+          persistRecords();
+          renderStats();
+          renderHistory();
+          showToast('记录已删除', 'warn');
+        }
+      }
+
+      function bindEvents() {
+        scoreInputs.forEach((inp, idx) => {
+          inp.addEventListener('input', () => {
+            const max = items[idx].max;
+            let value = Number(inp.value || 0);
+            if (Number.isNaN(value)) value = 0;
+            if (value > max) inp.value = max;
+            if (value < 0) inp.value = 0;
+            updateSummary();
+          });
+          inp.addEventListener('blur', updateSummary);
+        });
+
+        redlineInputs.forEach(cb => cb.addEventListener('change', updateSummary));
+        ['dateInput','staffName','assessorName','globalRemark','finalComment','role3','toolName','searchInput'].forEach(id => {
+          const el = $(id);
+          if (el) el.addEventListener('input', () => {
+            if (id === 'searchInput') renderHistory();
+            else updateSummary();
+          });
+        });
+        [1,2,3,4,5].forEach(i => {
+          const el = $(`note${i}`);
+          if (el) el.addEventListener('input', updateSummary);
+        });
+
+        els.saveBtn.addEventListener('click', saveCurrentRecord);
+        els.resetBtn.addEventListener('click', () => {
+          if (confirm('确定清空当前表单吗？未保存的内容会丢失。')) {
+            resetForm(true);
+            showToast('表单已清空', 'warn');
+          }
+        });
+        els.cancelEditBtn.addEventListener('click', () => {
+          editingId = null;
+          setModeBadge();
+          restoreDraft();
+          if (!readStorage(DRAFT_KEY, null)) resetForm(true);
+          showToast('已退出编辑模式', 'info');
+        });
+        els.duplicateCurrentBtn.addEventListener('click', duplicateCurrentFormToNew);
+
+        els.gradeFilter.addEventListener('change', renderHistory);
+        els.sortBy.addEventListener('change', renderHistory);
+        els.recordList.addEventListener('click', handleRecordAction);
+
+        els.clearHistoryBtn.addEventListener('click', () => {
+          if (!records.length) return showToast('还没有历史记录', 'warn');
+          if (!confirm('确定清空全部历史记录吗？这个操作不可撤销。')) return;
+          records = [];
+          persistRecords();
+          renderStats();
+          renderHistory();
+          showToast('历史记录已清空', 'warn');
+        });
+
+        els.exportCsvBtn.addEventListener('click', exportCsv);
+        els.exportWordBtn.addEventListener('click', exportWord);
+        els.exportJsonBtn.addEventListener('click', exportJson);
+        els.importJsonInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) importJson(file);
+          e.target.value = '';
+        });
+
+        els.clearDraftBtn.addEventListener('click', () => {
+          localStorage.removeItem(DRAFT_KEY);
+          showToast('当前草稿已清除', 'warn');
+        });
+
+        els.toggleTableBtn.addEventListener('click', () => {
+          showTable = !showTable;
+          writeStorage(VIEW_KEY, showTable);
+          els.tableWrap.classList.toggle('hidden', !showTable);
+          els.toggleTableBtn.textContent = showTable ? '切换卡片视图' : '切换表格视图';
+        });
+      }
+
+      function init() {
+        setDefaultDate();
+        setModeBadge();
+        bindEvents();
+        updateSummary();
+        renderStats();
+        renderHistory();
+        els.tableWrap.classList.toggle('hidden', !showTable);
+        els.toggleTableBtn.textContent = showTable ? '切换卡片视图' : '切换表格视图';
+        restoreDraft();
+      }
+
+      init();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+</body>
+</html>

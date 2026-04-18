@@ -1,0 +1,28 @@
+{
+  "name": "新员工考核系统",
+  "short_name": "员工考核",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#dc2626",
+  "lang": "zh-CN",
+  "description": "可记录、储存并反复修改每一次员工考核的部署版网站。",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
